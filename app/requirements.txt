@@ -1,0 +1,9 @@
+langchain==0.1.16
+langchain-community==0.0.34
+chromadb==0.4.24
+ollama==0.1.8
+pypdf==4.2.0
+faiss-cpu==1.8.0
+tabulate==0.9.0
+streamlit==1.32.2
+watchdog==4.0.0

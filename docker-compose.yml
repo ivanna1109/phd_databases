@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama_service
+    ports:
+      - "11434:11434"
+    volumes:
+      - ./ollama_storage:/root/.ollama
+    restart: always
+
+  python-app:
+    image: python:3.11-slim
+    container_name: python_rag_app
+    volumes:
+      - ./app:/app
+      - ./data:/data
+      - ./chroma_db:/chroma_db
+    working_dir: /app
+    ports:
+      - "8888:8888" 
+      - "8501:8501" #for Streamlit
+    command: sh -c "pip install --no-cache-dir -r requirements.txt && tail -f /dev/null"
+    depends_on:
+      - ollama

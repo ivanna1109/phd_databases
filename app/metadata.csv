@@ -1,0 +1,6 @@
+file_name,author,year,category
+docker_2.pdf,Gualavisi Gonzalez,2024,OS Virtualization
+docker-3.pdf,Sumit Sachdeva,2023,Cloud Orchestration
+chroma_db.pdf,Ajay (Data Science),2023,Vector Stores
+hnsw.pdf,Malkov & Yashunin,2020,Search Algorithms
+rag_survey.pdf,Gao et al.,2024,RAG Frameworks
