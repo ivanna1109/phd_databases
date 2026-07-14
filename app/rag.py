@@ -22,7 +22,6 @@ class RAGPipeline:
         self.setup_sqlite()
 
     def setup_sqlite(self):
-        """Kreira relaciju unutar SQL baze i puni je metapodacima (Teorijska osnova integracije)"""
         conn = sqlite3.connect(self.SQLITE_PATH)
         cursor = conn.cursor()
         cursor.execute('''
@@ -49,7 +48,6 @@ class RAGPipeline:
         conn.close()
 
     def get_sql_filters(self):
-        """Pomoćna funkcija koja vraća jedinstvene autore i godine za UI"""
         conn = sqlite3.connect(self.SQLITE_PATH)
         cursor = conn.cursor()
         cursor.execute("SELECT DISTINCT author FROM documents_meta")
@@ -60,7 +58,6 @@ class RAGPipeline:
         return authors, years if years[0] is not None else (2020, 2026)
 
     def query_sql_metadata(self, selected_author, min_year):
-        """Izvršava relacioni upit (Structured Query) da dobije dozvoljene fajlove"""
         conn = sqlite3.connect(self.SQLITE_PATH)
         cursor = conn.cursor()
         
@@ -75,7 +72,6 @@ class RAGPipeline:
         conn.close()
         return allowed_files
 
-    # --- Prethodne funkcije za učitavanje i seckanje ostaju iste ---
     def load_documents(self):
         docs = []
         for file in os.listdir(self.DATA_DIR):
@@ -116,16 +112,13 @@ class RAGPipeline:
             db_faiss_large.save_local(faiss_l_path)
             return db_chroma_small, db_chroma_large, db_faiss_small, db_faiss_large
 
-    def query_hybrid_config(self, db_object, db_name, question, allowed_files, k_value=4, selected_author="All Authors", min_year=2020):
-        """Executes a hybrid search combining SQL metadata filtering and Vector indices"""
-        
+    def query_hybrid_config(self, db_object, db_name, question, allowed_files, k_value=4, selected_author="All Authors", min_year=2020):        
         start_time = time.time()
         
         if selected_author == "All Authors" and min_year == 2020:
             retrieved_docs = db_object.similarity_search(question, k=k_value)
             
         else:
-            # --- HIBRIDNI MOD (Filteri su aktivni) ---
             if not allowed_files:
                 return 0.0, 0.0, "The applied SQL filter criteria does not match any documents in the database. Please adjust your Author or Year filters.", []
             
@@ -135,7 +128,6 @@ class RAGPipeline:
                 chroma_filter = {"source": {"$in": allowed_paths}}
                 retrieved_docs = db_object.similarity_search(question, k=k_value, filter=chroma_filter)
             else:
-                # FAISS post-filtering
                 raw_docs = db_object.similarity_search(question, k=k_value * 3)
                 retrieved_docs = [d for d in raw_docs if d.metadata.get('source') in allowed_paths][:k_value]
             
@@ -144,7 +136,6 @@ class RAGPipeline:
         if not retrieved_docs:
             return retrieval_time, 0.0, "No relevant text chunks found within the filtered documents for this question.", []
             
-        # Slanje konteksta lokalnom LLM-u
         context = "\n\n".join([doc.page_content for doc in retrieved_docs])
         prompt = f"""Answer the question exclusively using the following context. If there is no answer, say 'I don't know'.
         CONTEXT: {context}

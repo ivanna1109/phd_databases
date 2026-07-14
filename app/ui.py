@@ -17,7 +17,6 @@ class RAGStreamlitUI:
 
         db_c_s, db_c_l, db_f_s, db_f_l = self.cached_db_init()
 
-        # Sidebar controls - SQL and Vector filters combined
         st.sidebar.header("SQL Relational Filters")
         sql_authors, sql_years = self.pipeline.get_sql_filters()
         
@@ -33,24 +32,19 @@ class RAGStreamlitUI:
         else:
             active_chroma, active_faiss = db_c_l, db_f_l
 
-        # Question input
         user_question = st.text_input("Ask a question:")
 
         if user_question:
             with st.spinner("Executing hybrid query (SQL pre-filtering + Vector search)..."):
-                # STEP 1: Query SQL database for metadata
                 allowed_files = self.pipeline.query_sql_metadata(selected_author, min_year)
                 
                 st.sidebar.info(f"SQL filter allowed files: {allowed_files}")
-                
-                # STEP 2: Vector search restricted to allowed files
                 c_ret, c_gen, c_ans, c_docs = self.pipeline.query_hybrid_config(
                     active_chroma, "ChromaDB", user_question, allowed_files, k_param, selected_author, min_year
                 )
                 f_ret, f_gen, f_ans, f_docs = self.pipeline.query_hybrid_config(
                     active_faiss, "FAISS", user_question, allowed_files, k_param, selected_author, min_year
                 )
-            # Display results side-by-side
             col1, col2 = st.columns(2)
 
             with col1:
