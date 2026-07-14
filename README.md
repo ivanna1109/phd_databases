@@ -33,6 +33,7 @@ The easiest way to pull the models, initialize the databases, and boot up the sy
 2. **Make the orchestrator script executable:**
   ```bash
    chmod +x run_all.sh
+   ```
 3. **Run the entire pipeline:**
-```bash
-  ./run_all.sh
+   ```bash
+   ./run_all.sh
