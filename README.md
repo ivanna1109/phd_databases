@@ -30,8 +30,8 @@ The easiest way to pull the models, initialize the databases, and boot up the sy
    ```bash
    git clone [https://github.com/ivanna1109/phd_databases.git](https://github.com/ivanna1109/phd_databases.git)
    cd phd_databases
-2. **Make the orchestrator script executable:**
-  ```bash
+2. **Make the orchestrator script executable:**      
+   ```bash
    chmod +x run_all.sh
    ```
 3. **Run the entire pipeline:**
